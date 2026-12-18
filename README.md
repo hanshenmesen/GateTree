@@ -1,6 +1,6 @@
 # GateTree: Gated Context Sharing for Adaptive Multi-Agent Collaboration
 
-**ICLR 2027** · [Paper on OpenReview](https://openreview.net/forum?id=3HQHUVYUNk) · [Results](#main-results) · [Citation](#citation)
+**ICLR 2027** · [Paper on OpenReview](https://openreview.net/forum?id=3HQHUVYUNk) · [Quick start](#quick-start) · [Results](#main-results) · [Citation](#citation)
 
 Chen Han, Xijin Tang, Wenxiang Jiao, Yuan Lu, Guo Yi
 
@@ -15,6 +15,41 @@ GateTree connects two decisions that arise throughout a task. **Which findings s
 1. **Explore two solution paths.** A conservative branch refines a candidate while preserving verified progress. An exploratory branch tests alternative hypotheses. Each can submit a complete solution.
 2. **Check shared evidence.** GateAgent tracks the source, scope, and revision of each record. It flags conflicting or superseded findings and checks which records apply to the receiving branch.
 3. **Revise the plan and select context.** The planner uses local feedback and peer evidence to update goals and verification steps. GateAgent then selects records for the next step within a token budget. In the example above, the second agent can reuse the regression test and run it against its own patch.
+
+## Quick start
+
+Try the evidence-sharing example locally with Python 3.11+ on Linux or macOS. It uses the deterministic selector and runs without an API key, Docker, or a dataset.
+
+```bash
+git clone https://github.com/hanshenmesen/GateTree.git
+cd GateTree
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m examples.share_evidence
+```
+
+The [example](examples/share_evidence.py) shows the same branch at two revisions. On patch A it receives the regression test and the passing result. On patch B it receives only the reusable test.
+
+### Framework code
+
+| Component | Entry point |
+| :--- | :--- |
+| Evidence admission, revision checks and delivery | [GateAgent](src/gate/context_gate.py) and [LLM selector](src/gate/llm_selector.py) |
+| Planning and execution feedback | [Planner](src/agents/planner_agent.py) and [plan regulator](src/planning/regulator.py) |
+| Branch roles and scaling | [Branch manager](src/branching/) and [role prompts](src/prompts/) |
+| Concurrent execution | [Orchestrator](src/runners/swebench_orchestrator.py) and [branch runner](src/runners/solver_thread.py) |
+
+For model-backed selection, copy [the model example](config/example/model_config.yaml) to `config/model_config.yaml`, set the served model name and endpoint, and export `OPENAI_API_KEY` in your shell. The orchestrator uses `gate_selection_mode="llm"` with a configured gate model.
+
+The release contains the framework only. To run coding tasks, pass an `env_factory(level, thread_id)` to `SWEBenchOrchestra` that returns a fresh [environment](base/runtime/env.py) for each branch. Benchmark adapters, datasets and graders are excluded. See [framework scope](KNOWN_LIMITATIONS.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+
+Run the offline tests with
+
+```bash
+python -m pip install -r requirements-test.txt
+python -m pytest -q tests
+```
 
 ## Main results
 

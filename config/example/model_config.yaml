@@ -1,0 +1,8 @@
+# Copy to config/model_config.yaml; replace MODEL_NAME with your served model.
+# Credentials are read from OPENAI_API_KEY. Do not commit real keys.
+models:
+  MODEL_NAME:
+    api_type: openai
+    base_url: http://127.0.0.1:8000/v1
+    temperature: 1.0
+    top_p: 0.95

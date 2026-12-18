@@ -1,0 +1,10 @@
+.env
+config/model_config.yaml
+config/global_config*.yaml
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+workspace/
+*.log
+.DS_Store
