@@ -40,16 +40,11 @@ The [example](examples/share_evidence.py) shows the same branch at two revisions
 | Branch roles and scaling | [Branch manager](src/branching/) and [role prompts](src/prompts/) |
 | Concurrent execution | [Orchestrator](src/runners/swebench_orchestrator.py) and [branch runner](src/runners/solver_thread.py) |
 
-For model-backed selection, copy [the model example](config/example/model_config.yaml) to `config/model_config.yaml`, set the served model name and endpoint, and export `OPENAI_API_KEY` in your shell. The orchestrator uses `gate_selection_mode="llm"` with a configured gate model.
+For model-backed selection, set `OPENAI_API_KEY`, `AUTOENV_OPENAI_BASE_URL` and `AUTOENV_OPENAI_MODELS` (comma-separated model names). Set `gate_selection_mode="llm"` and choose one of those names as `gate_model`.
 
-The release contains the framework only. To run coding tasks, pass an `env_factory(level, thread_id)` to `SWEBenchOrchestra` that returns a fresh [environment](base/runtime/env.py) for each branch. Benchmark adapters, datasets and graders are excluded. See [framework scope](KNOWN_LIMITATIONS.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+For coding tasks, pass an `env_factory(level, thread_id)` to `SWEBenchOrchestra` that returns a fresh [environment](base/runtime/env.py) for each branch.
 
-Run the offline tests with
-
-```bash
-python -m pip install -r requirements-test.txt
-python -m pytest -q tests
-```
+Run the offline tests with `python -m pip install 'pytest>=8,<10'` followed by `python -m pytest -q tests`.
 
 ## Main results
 
